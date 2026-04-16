@@ -5,13 +5,13 @@ A wrapper around the [opencode](https://opencode.ai) CLI tool that provides more
 ## Build
 
 ```bash
-go build -o bin/opencode-wrapper ./cmd/opencode-wrapper
+go build -o bin/opencodew ./cmd/opencodew
 ```
 
 ## Usage
 
 ```bash
-opencode-wrapper [options] [-- opencode args]
+opencodew [options] [-- opencode args]
 
 Options:
   --omo <profile>         Select oh-my-openagent config profile
@@ -23,7 +23,7 @@ Options:
 ## Project Structure
 
 ```
-cmd/opencode-wrapper/     Entry point
+cmd/opencodew/             Entry point
 internal/wrapper/
   config.go               Argument parsing
   root.go                 Project root detection (3-tier fallback)
