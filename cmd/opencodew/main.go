@@ -16,6 +16,11 @@ import (
 func main() {
 	pa := wrapper.ParseArgs(os.Args[1:])
 
+	if pa.ShowHelp {
+		fmt.Print(wrapper.HelpText)
+		os.Exit(0)
+	}
+
 	if pa.DebugMode {
 		root, detectedMarkers := wrapper.FindProjectRoot()
 		if root != "" {
@@ -55,6 +60,10 @@ func main() {
 
 	if pa.OmoValue != "" {
 		wrapper.SetupOmoConfig(pa.OmoValue)
+	}
+
+	if pa.OmoSlimValue != "" {
+		os.Setenv("OH_MY_OPENCODE_SLIM_PRESET", pa.OmoSlimValue)
 	}
 
 	var cmd []string
