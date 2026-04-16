@@ -9,6 +9,7 @@ import (
 type ParsedArgs struct {
 	OmoValue      string
 	OmoSlimValue  string
+	Plugins       []string
 	DebugMode     bool
 	AllowHomeRoot bool
 	PortPresent   bool
@@ -21,6 +22,7 @@ var HelpText = `Usage: opencodew [wrapper options] [-- opencode args]
 Wrapper options:
   --omo <profile>         Select oh-my-openagent config profile
   --omo-slim <profile>    Select oh-my-opencode-slim preset via OH_MY_OPENCODE_SLIM_PRESET env
+  --plugin <name>         Set plugin list in opencode.json (can be repeated)
   --debug                 Print detected project root and wait for Enter
   --allow-home-root       Allow home directory as project root
   --port <port>           Pass explicit port to opencode (auto-allocated if omitted)
@@ -30,46 +32,78 @@ All other arguments (including --help) are passed through to opencode.
 `
 
 // ParseArgs parses command-line arguments, extracting wrapper-specific flags
-// and collecting remaining args for passthrough to opencode.
+// from the prefix only. Parsing stops at the first non-flag token (subcommand),
+// after which all remaining args are passed through to opencode.
 func ParseArgs(args []string) ParsedArgs {
 	var result ParsedArgs
 	i := 0
 	for i < len(args) {
-		if args[i] == "--wrapper-help" {
+		arg := args[i]
+
+		// Stop at -- separator or first non-flag token
+		if arg == "--" || !strings.HasPrefix(arg, "-") {
+			result.Remaining = append(result.Remaining, args[i:]...)
+			break
+		}
+
+		switch {
+		case arg == "--wrapper-help":
 			result.ShowHelp = true
 			i++
-		} else if args[i] == "--omo" && i+1 < len(args) {
-			result.OmoValue = args[i+1]
+
+		case arg == "--omo":
+			result.OmoValue = requireValue(args, i, "--omo")
 			i += 2
-		} else if strings.HasPrefix(args[i], "--omo=") {
-			result.OmoValue = args[i][len("--omo="):]
+		case strings.HasPrefix(arg, "--omo="):
+			result.OmoValue = arg[len("--omo="):]
 			i++
-		} else if args[i] == "--omo-slim" && i+1 < len(args) {
-			result.OmoSlimValue = args[i+1]
+
+		case arg == "--omo-slim":
+			result.OmoSlimValue = requireValue(args, i, "--omo-slim")
 			i += 2
-		} else if strings.HasPrefix(args[i], "--omo-slim=") {
-			result.OmoSlimValue = args[i][len("--omo-slim="):]
+		case strings.HasPrefix(arg, "--omo-slim="):
+			result.OmoSlimValue = arg[len("--omo-slim="):]
 			i++
-		} else if args[i] == "--debug" {
+
+		case arg == "--plugin":
+			val := requireValue(args, i, "--plugin")
+			result.Plugins = append(result.Plugins, val)
+			i += 2
+		case strings.HasPrefix(arg, "--plugin="):
+			result.Plugins = append(result.Plugins, arg[len("--plugin="):])
+			i++
+
+		case arg == "--debug":
 			result.DebugMode = true
 			i++
-		} else if args[i] == "--allow-home-root" {
+
+		case arg == "--allow-home-root":
 			result.AllowHomeRoot = true
 			i++
-		} else if args[i] == "--port" || strings.HasPrefix(args[i], "--port=") {
+
+		case arg == "--port" || strings.HasPrefix(arg, "--port="):
 			result.PortPresent = true
-			result.Remaining = append(result.Remaining, args[i])
-			if args[i] == "--port" && i+1 < len(args) {
+			result.Remaining = append(result.Remaining, arg)
+			if arg == "--port" && i+1 < len(args) {
 				i++
 				result.Remaining = append(result.Remaining, args[i])
 			}
 			i++
-		} else {
-			result.Remaining = append(result.Remaining, args[i])
+
+		default:
+			// Unknown flag: pass through to opencode
+			result.Remaining = append(result.Remaining, arg)
 			i++
 		}
 	}
 	return result
+}
+
+func requireValue(args []string, i int, flag string) string {
+	if i+1 >= len(args) {
+		printErrorAndExit("错误：%s 需要一个值", flag)
+	}
+	return args[i+1]
 }
 
 // Getwd returns the current working directory or exits on failure.

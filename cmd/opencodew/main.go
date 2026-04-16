@@ -21,27 +21,21 @@ func main() {
 		os.Exit(0)
 	}
 
-	if pa.DebugMode {
-		root, detectedMarkers := wrapper.FindProjectRoot()
-		if root != "" {
-			if _, err := os.Stat(root); err == nil {
-				printDebugInfo(root, detectedMarkers)
-				fmt.Print("按回车键继续...")
-				reader := bufio.NewReader(os.Stdin)
-				reader.ReadString('\n')
-			} else {
-				fmt.Fprintf(os.Stderr, "警告：路径不存在或已变化：%s\n", root)
-			}
-		} else {
-			fmt.Fprintln(os.Stderr, "错误：未找到项目根目录。")
-			os.Exit(1)
-		}
-	}
-
-	root, _ := wrapper.FindProjectRoot()
+	root, detectedMarkers := wrapper.FindProjectRoot()
 	if root == "" {
 		fmt.Fprintln(os.Stderr, "错误：未找到项目根目录。")
 		os.Exit(1)
+	}
+
+	if pa.DebugMode {
+		if _, err := os.Stat(root); err == nil {
+			printDebugInfo(root, detectedMarkers)
+			fmt.Print("按回车键继续...")
+			reader := bufio.NewReader(os.Stdin)
+			reader.ReadString('\n')
+		} else {
+			fmt.Fprintf(os.Stderr, "警告：路径不存在或已变化：%s\n", root)
+		}
 	}
 
 	homeDir, _ := os.UserHomeDir()
@@ -53,17 +47,22 @@ func main() {
 		os.Exit(1)
 	}
 
-	wd := wrapper.Getwd()
-	if root != wd {
+	evaledWd, _ := filepath.EvalSymlinks(wrapper.Getwd())
+	evaledRoot, _ := filepath.EvalSymlinks(root)
+	if evaledRoot != evaledWd {
 		os.Chdir(root)
 	}
 
 	if pa.OmoValue != "" {
-		wrapper.SetupOmoConfig(pa.OmoValue)
+		wrapper.SetupOmoConfig(root, pa.OmoValue)
 	}
 
 	if pa.OmoSlimValue != "" {
 		os.Setenv("OH_MY_OPENCODE_SLIM_PRESET", pa.OmoSlimValue)
+	}
+
+	if len(pa.Plugins) > 0 {
+		wrapper.UpdatePluginConfig(root, pa.Plugins)
 	}
 
 	var cmd []string

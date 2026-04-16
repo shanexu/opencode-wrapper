@@ -6,16 +6,18 @@ import (
 	"path/filepath"
 )
 
-// SetupOmoConfig creates a symlink from .opencode/oh-my-openagent.jsonc
-// to ~/.config/opencode/oh-my-openagent.jsonc.<profile>.
-func SetupOmoConfig(omoValue string) {
-	source := filepath.Join(os.Getenv("HOME"), ".config", "opencode", "oh-my-openagent.jsonc."+omoValue)
+func SetupOmoConfig(projectRoot string, omoValue string) {
+	homeDir, err := os.UserHomeDir()
+	if err != nil {
+		printErrorAndExit("错误：无法获取 home 目录: %v", err)
+	}
+	source := filepath.Join(homeDir, ".config", "opencode", "oh-my-openagent.jsonc."+omoValue)
 
 	if _, err := os.Stat(source); os.IsNotExist(err) {
 		printErrorAndExit("错误：配置文件不存在: %s", source)
 	}
 
-	opencodeDir := filepath.Join(Getwd(), ".opencode")
+	opencodeDir := filepath.Join(projectRoot, ".opencode")
 	if err := os.MkdirAll(opencodeDir, 0755); err != nil {
 		printErrorAndExit("错误：无法创建目录 %s: %v", opencodeDir, err)
 	}
