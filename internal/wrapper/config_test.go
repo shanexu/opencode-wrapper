@@ -1,6 +1,7 @@
 package wrapper
 
 import (
+	"strconv"
 	"testing"
 )
 
@@ -77,13 +78,16 @@ func TestParseArgs(t *testing.T) {
 }
 
 func TestParseArgsBareFlag(t *testing.T) {
+	oldExit := exitFunc
+	defer func() { exitFunc = oldExit }()
+	exitFunc = func(code int) { panic("exit " + strconv.Itoa(code)) }
+
 	defer func() {
-		// Recover os.Exit
-		if r := recover(); r == nil {
+		r := recover()
+		if r == nil {
 			t.Error("expected exit for bare --omo")
 		}
 	}()
-	// Override printErrorAndExit for testing
 	ParseArgs([]string{"--omo"})
 }
 

@@ -1,7 +1,6 @@
 package wrapper
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 )
@@ -29,8 +28,7 @@ func SetupOmoConfig(projectRoot string, omoValue string) {
 		if info.Mode()&os.ModeSymlink != 0 {
 			os.Remove(linkPath)
 		} else {
-			fmt.Fprintf(os.Stderr, "错误：%s 已存在且不是软链接，请手动处理后重试。\n", linkPath)
-			os.Exit(1)
+			printErrorAndExit("错误：%s 已存在且不是软链接，请手动处理后重试。", linkPath)
 		}
 	}
 
