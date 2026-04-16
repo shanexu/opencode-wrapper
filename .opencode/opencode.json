@@ -1,0 +1,6 @@
+// -*- mode: jsonc -*-
+{
+  "plugin": [
+    "oh-my-openagent@latest"
+  ]
+}
