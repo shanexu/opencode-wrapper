@@ -61,8 +61,15 @@ func main() {
 		os.Setenv("OH_MY_OPENCODE_SLIM_PRESET", pa.OmoSlimValue)
 	}
 
+	if len(pa.Plugins) > 0 && pa.NoPlugin {
+		fmt.Fprintln(os.Stderr, "错误：--no-plugin 和 --plugin 不能同时使用")
+		os.Exit(1)
+	}
+
 	if len(pa.Plugins) > 0 {
 		wrapper.UpdatePluginConfig(root, pa.Plugins)
+	} else if pa.NoPlugin {
+		wrapper.RemovePluginConfig(root)
 	}
 
 	var cmd []string

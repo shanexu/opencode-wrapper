@@ -12,6 +12,7 @@ func TestParseArgs(t *testing.T) {
 		omo       string
 		omoSlim   string
 		plugins   []string
+		noPlugin  bool
 		debug     bool
 		remaining []string
 	}{
@@ -53,6 +54,20 @@ func TestParseArgs(t *testing.T) {
 			args:      []string{"--port", "8080", "run"},
 			remaining: []string{"--port", "8080", "run"},
 		},
+		{
+			name:      "--no-plugin flag",
+			args:      []string{"--no-plugin", "run"},
+			noPlugin:  true,
+			remaining: []string{"run"},
+		},
+		{
+			name:      "--no-plugin with other flags",
+			args:      []string{"--omo", "work", "--no-plugin", "--debug", "run"},
+			omo:       "work",
+			noPlugin:  true,
+			debug:     true,
+			remaining: []string{"run"},
+		},
 	}
 
 	for _, c := range cases {
@@ -66,6 +81,9 @@ func TestParseArgs(t *testing.T) {
 			}
 			if pa.DebugMode != c.debug {
 				t.Errorf("debug: got %v, want %v", pa.DebugMode, c.debug)
+			}
+			if pa.NoPlugin != c.noPlugin {
+				t.Errorf("noPlugin: got %v, want %v", pa.NoPlugin, c.noPlugin)
 			}
 			if !equalSlice(pa.Plugins, c.plugins) {
 				t.Errorf("plugins: got %v, want %v", pa.Plugins, c.plugins)

@@ -10,6 +10,7 @@ type ParsedArgs struct {
 	OmoValue      string
 	OmoSlimValue  string
 	Plugins       []string
+	NoPlugin      bool
 	DebugMode     bool
 	AllowHomeRoot bool
 	PortPresent   bool
@@ -23,6 +24,7 @@ Wrapper options:
   --omo <profile>         Select oh-my-openagent config profile
   --omo-slim <profile>    Select oh-my-opencode-slim preset via OH_MY_OPENCODE_SLIM_PRESET env
   --plugin <name>         Set plugin list in opencode.json (can be repeated)
+  --no-plugin             Remove all plugins from opencode.json
   --debug                 Print detected project root and wait for Enter
   --allow-home-root       Allow home directory as project root
   --port <port>           Pass explicit port to opencode (auto-allocated if omitted)
@@ -71,6 +73,10 @@ func ParseArgs(args []string) ParsedArgs {
 			i += 2
 		case strings.HasPrefix(arg, "--plugin="):
 			result.Plugins = append(result.Plugins, arg[len("--plugin="):])
+			i++
+
+		case arg == "--no-plugin":
+			result.NoPlugin = true
 			i++
 
 		case arg == "--debug":
