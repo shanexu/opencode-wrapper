@@ -30,6 +30,7 @@ Wrapper options (must appear before any subcommand):
   --omo-slim <profile>    Select oh-my-opencode-slim preset
   --plugin <name>         Set plugin list in opencode.json (can be repeated)
                            Aliases: omo, omo-slim/omos
+  --no-plugin             Remove all plugins from opencode.json
   --debug                 Print detected project root and wait for Enter
   --allow-home-root       Allow home directory as project root
   --port <port>           Pass explicit port to opencode (auto-allocated if omitted)
@@ -41,6 +42,7 @@ Examples:
   opencodew --omo work run "fix bug"          # wrapper consumes --omo, passes rest
   opencodew run --debug                        # all args passed to opencode
   opencodew --plugin omo --plugin foo run      # update plugins then run
+  opencodew --no-plugin run                    # clear all plugins then run
 ```
 
 ## Project Structure
