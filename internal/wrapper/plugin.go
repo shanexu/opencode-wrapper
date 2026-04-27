@@ -14,6 +14,8 @@ func resolvePluginName(name string) string {
 		return "oh-my-openagent@latest"
 	case "omo-slim", "omos":
 		return "oh-my-opencode-slim@latest"
+	case "superpowers":
+		return "superpowers@git+https://github.com/obra/superpowers.git"
 	default:
 		return name
 	}
