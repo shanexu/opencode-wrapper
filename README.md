@@ -34,6 +34,7 @@ Wrapper options (must appear before any subcommand):
   --debug                 Print detected project root and wait for Enter
   --allow-home-root       Allow home directory as project root
   --port <port>           Pass explicit port to opencode (auto-allocated if omitted)
+  --editor <editor>       Set EDITOR environment variable for opencode
   --wrapper-help          Show wrapper help
 
 All other arguments (including --help) are passed through to opencode.
@@ -43,6 +44,7 @@ Examples:
   opencodew run --debug                        # all args passed to opencode
   opencodew --plugin omo --plugin foo run      # update plugins then run
   opencodew --no-plugin run                    # clear all plugins then run
+  opencodew --editor vim run                   # opencode launches with EDITOR=vim
 ```
 
 ## Project Structure

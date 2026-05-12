@@ -61,6 +61,10 @@ func main() {
 		os.Setenv("OH_MY_OPENCODE_SLIM_PRESET", pa.OmoSlimValue)
 	}
 
+	if pa.EditorValue != "" {
+		os.Setenv("EDITOR", pa.EditorValue)
+	}
+
 	if len(pa.Plugins) > 0 && pa.NoPlugin {
 		fmt.Fprintln(os.Stderr, "错误：--no-plugin 和 --plugin 不能同时使用")
 		os.Exit(1)

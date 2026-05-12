@@ -9,6 +9,7 @@ import (
 type ParsedArgs struct {
 	OmoValue      string
 	OmoSlimValue  string
+	EditorValue   string
 	Plugins       []string
 	NoPlugin      bool
 	DebugMode     bool
@@ -28,6 +29,7 @@ Wrapper options:
   --debug                 Print detected project root and wait for Enter
   --allow-home-root       Allow home directory as project root
   --port <port>           Pass explicit port to opencode (auto-allocated if omitted)
+  --editor <editor>       Set EDITOR environment variable for opencode
   --wrapper-help          Show this help message
 
 All other arguments (including --help) are passed through to opencode.
@@ -85,6 +87,13 @@ func ParseArgs(args []string) ParsedArgs {
 
 		case arg == "--allow-home-root":
 			result.AllowHomeRoot = true
+			i++
+
+		case arg == "--editor":
+			result.EditorValue = requireValue(args, i, "--editor")
+			i += 2
+		case strings.HasPrefix(arg, "--editor="):
+			result.EditorValue = arg[len("--editor="):]
 			i++
 
 		case arg == "--port" || strings.HasPrefix(arg, "--port="):

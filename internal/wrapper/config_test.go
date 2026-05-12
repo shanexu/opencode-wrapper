@@ -11,6 +11,7 @@ func TestParseArgs(t *testing.T) {
 		args      []string
 		omo       string
 		omoSlim   string
+		editor    string
 		plugins   []string
 		noPlugin  bool
 		debug     bool
@@ -42,9 +43,10 @@ func TestParseArgs(t *testing.T) {
 		},
 		{
 			name:      "all wrapper flags",
-			args:      []string{"--omo", "x", "--omo-slim", "y", "--plugin", "p", "--debug", "--allow-home-root"},
+			args:      []string{"--omo", "x", "--omo-slim", "y", "--plugin", "p", "--debug", "--allow-home-root", "--editor", "vim"},
 			omo:       "x",
 			omoSlim:   "y",
+			editor:    "vim",
 			plugins:   []string{"p"},
 			debug:     true,
 			remaining: nil,
@@ -78,6 +80,9 @@ func TestParseArgs(t *testing.T) {
 			}
 			if pa.OmoSlimValue != c.omoSlim {
 				t.Errorf("omoSlim: got %q, want %q", pa.OmoSlimValue, c.omoSlim)
+			}
+			if pa.EditorValue != c.editor {
+				t.Errorf("editor: got %q, want %q", pa.EditorValue, c.editor)
 			}
 			if pa.DebugMode != c.debug {
 				t.Errorf("debug: got %v, want %v", pa.DebugMode, c.debug)
